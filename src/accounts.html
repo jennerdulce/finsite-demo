@@ -61,7 +61,7 @@
             margin: 0 auto;
             padding: 20px;
             display: grid;
-            grid-template-columns: 300px 1fr;
+            grid-template-columns: 320px 1fr;
             gap: 30px;
             min-height: 100vh;
         }
@@ -118,6 +118,13 @@
         .section-title {
             font-size: 18px;
             font-weight: 600;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            user-select: none;
+        }
+
+        .section-title:hover {
+            color: #3b82f6;
         }
 
         .expand-icon {
@@ -149,6 +156,7 @@
             display: flex;
             flex-direction: column;
             gap: 12px;
+            transition: opacity 0.3s ease;
         }
 
         .account-item {
@@ -214,18 +222,22 @@
         .summary-card {
             background: #374151;
             border-radius: 12px;
-            padding: 20px;
+            padding: 15px 10px;
             text-align: center;
+            min-width: 0;
+            overflow: hidden;
         }
 
         .summary-amount {
-            font-size: 24px;
+            font-size: 16px;
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
+            word-break: break-all;
+            line-height: 1.1;
         }
 
         .summary-label {
-            font-size: 14px;
+            font-size: 12px;
             opacity: 0.7;
         }
 
@@ -291,6 +303,17 @@
             font-weight: 600;
         }
 
+        @media (max-width: 1200px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .summary-amount {
+                font-size: 15px;
+            }
+        }
+
         @media (max-width: 1024px) {
             .dashboard {
                 grid-template-columns: 1fr;
@@ -302,7 +325,11 @@
             }
 
             .summary-cards {
-                grid-template-columns: 1fr;
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .summary-amount {
+                font-size: 16px;
             }
         }
     </style>
@@ -324,18 +351,18 @@
             <!-- Sidebar -->
             <div class="sidebar">
                 <div class="net-worth-card">
-                    <div class="net-worth-amount">$87,342.15</div>
+                    <div class="net-worth-amount">$143,393.47</div>
                     <div class="net-worth-label">Net Worth</div>
                 </div>
 
                 <div class="summary-cards">
                     <div class="summary-card">
-                        <div class="summary-amount positive">$45,892.33</div>
-                        <div class="summary-label">Assets</div>
+                        <div class="summary-amount positive">$449,500.00</div>
+                        <div class="summary-label">Total Assets</div>
                     </div>
                     <div class="summary-card">
-                        <div class="summary-amount negative">-$8,550.18</div>
-                        <div class="summary-label">Liabilities</div>
+                        <div class="summary-amount negative">-$306,304.51</div>
+                        <div class="summary-label">Total Liabilities</div>
                     </div>
                 </div>
 
@@ -524,6 +551,7 @@
 
             // Section toggle functionality
             document.querySelectorAll('.section-title').forEach(title => {
+                title.style.cursor = 'pointer';
                 title.addEventListener('click', function() {
                     const section = this.closest('.section');
                     const accountList = section.querySelector('.account-list');
@@ -532,12 +560,61 @@
                     if (isExpanded) {
                         this.textContent = this.textContent.replace('▼', '▶');
                         accountList.style.display = 'none';
+                        accountList.style.opacity = '0';
                     } else {
                         this.textContent = this.textContent.replace('▶', '▼');
                         accountList.style.display = 'flex';
+                        accountList.style.opacity = '1';
                     }
                 });
             });
+
+            // Calculate and display accurate totals
+            function calculateNetWorth() {
+                // Banking accounts
+                const banking = 3247.85 + 15650.22 - 1245.67; // $17,652.40
+                
+                // Investment accounts  
+                const investments = 18942.50 + 5847.33 + 12204.43; // $36,994.26
+                
+                // Assets
+                const assets = 425000.00 + 24500.00; // $449,500.00
+                
+                // Liabilities
+                const liabilities = -287450.22 - 18854.29; // -$306,304.51
+                
+                const totalAssets = banking + investments + assets; // $504,146.66
+                const netWorth = totalAssets + liabilities; // $197,842.15
+                
+                // Update display values
+                document.querySelector('.net-worth-amount').textContent = '$' + netWorth.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+                
+                // Format assets in a more compact way
+                const assetsFormatted = totalAssets >= 1000000 
+                    ? '$' + (totalAssets / 1000000).toFixed(1) + 'M'
+                    : '$' + totalAssets.toLocaleString('en-US', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    
+                document.querySelector('.summary-card .summary-amount.positive').textContent = assetsFormatted;
+                
+                // Format liabilities in a more compact way
+                const liabilitiesFormatted = Math.abs(liabilities) >= 1000000 
+                    ? '-$' + (Math.abs(liabilities) / 1000000).toFixed(2) + 'M'
+                    : '-$' + Math.abs(liabilities).toLocaleString('en-US', {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 0
+                    });
+                    
+                document.querySelector('.summary-card .summary-amount.negative').textContent = liabilitiesFormatted;
+            }
+            
+            // Calculate accurate net worth on page load
+            calculateNetWorth();
         });
     </script>
 </body>
