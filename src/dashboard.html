@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 30px;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .main-content {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .date-nav {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .date-nav button {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+
+        .date-nav button:hover {
+            background: #404040;
+        }
+
+        .income-card {
+            background: #1e3a8a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .income-amount {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .income-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .spending-card {
+            background: #3b82f6;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #60a5fa;
+        }
+
+        .spending-amount {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .other-spending-card {
+            background: #374151;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .other-spending-card::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 10px;
+            height: 10px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #10b981;
+        }
+
+        .available-card {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .available-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .available-label {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .per-day {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .donut-chart {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #3b82f6 0deg 144deg,
+                #10b981 144deg 288deg,
+                #6b7280 288deg 360deg
+            );
+            position: relative;
+        }
+
+        .donut-chart::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 90px;
+            height: 90px;
+            background: #2a2a2a;
+            border-radius: 50%;
+        }
+
+        .legend {
+            margin-top: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .planned { background: #3b82f6; }
+        .other { background: #6b7280; }
+        .available { background: #10b981; }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .expense-item {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .expense-header {
+            display: flex;
+            justify-content: between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .expense-info {
+            flex: 1;
+        }
+
+        .expense-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .expense-transactions {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .expense-amount {
+            text-align: right;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .expense-available {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #4b5563;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            transition: width 0.3s ease;
+        }
+
+        .progress-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .new-expense {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #374151;
+            border-radius: 12px;
+            margin-top: 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .new-expense:hover {
+            background: #4b5563;
+        }
+
+        .new-expense-icon {
+            width: 24px;
+            height: 24px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #374151;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item active" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="income-card">
+                <div class="income-amount">$3,741.08</div>
+                <div class="income-label">Income after bills & saving</div>
+            </div>
+
+            <div class="spending-card">
+                <div class="spending-amount">-$790.00</div>
+                <div class="income-label">Planned spending</div>
+            </div>
+
+            <div class="other-spending-card">
+                <div class="spending-amount">-$24.78</div>
+                <div class="income-label">Other spending</div>
+            </div>
+
+            <div class="available-card">
+                <div class="available-amount">$2,926.30</div>
+                <div class="available-label">available</div>
+                <div class="per-day">($106.05 per day)</div>
+            </div>
+
+            <div class="chart-container">
+                <div class="donut-chart"></div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color planned"></div>
+                    <span>Planned spending</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color other"></div>
+                    <span>Other spending</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color available"></div>
+                    <span>Available</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Spending Plan</h1>
+                <div class="date-nav">
+                    <button>‹</button>
+                    <span>March 2025</span>
+                    <button>›</button>
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary">Expenses</button>
+                    <button class="btn btn-secondary">⋯</button>
+                </div>
+            </div>
+
+            <div class="section-title">Planned spending</div>
+
+            <div class="expense-item">
+                <div class="expense-header">
+                    <div class="expense-info">
+                        <div class="expense-name">Coffee Shops</div>
+                        <div class="expense-transactions">1 transaction in: Coffee Shops</div>
+                    </div>
+                    <div class="expense-amount">
+                        <div>$12.30</div>
+                        <div class="expense-available">Available</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 18%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Spent $2.70</span>
+                        <span>of $15</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-item">
+                <div class="expense-header">
+                    <div class="expense-info">
+                        <div class="expense-name">Gas & Fuel</div>
+                        <div class="expense-transactions">0 transactions in: Gas & Fuel</div>
+                    </div>
+                    <div class="expense-amount">
+                        <div>$50.00</div>
+                        <div class="expense-available">Available</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Spent $0.00</span>
+                        <span>of $50</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-item">
+                <div class="expense-header">
+                    <div class="expense-info">
+                        <div class="expense-name">Groceries</div>
+                        <div class="expense-transactions">4 transactions in: Groceries</div>
+                    </div>
+                    <div class="expense-amount">
+                        <div>$272.75</div>
+                        <div class="expense-available">Available</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 32%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Spent $127.25</span>
+                        <span>of $400</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-item">
+                <div class="expense-header">
+                    <div class="expense-info">
+                        <div class="expense-name">Restaurants</div>
+                        <div class="expense-transactions">0 transactions in: Restaurants</div>
+                    </div>
+                    <div class="expense-amount">
+                        <div>$175.00</div>
+                        <div class="expense-available">Available</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Spent $0.00</span>
+                        <span>of $175</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="expense-item">
+                <div class="expense-header">
+                    <div class="expense-info">
+                        <div class="expense-name">Shopping</div>
+                        <div class="expense-transactions">1 transaction in: Shopping</div>
+                    </div>
+                    <div class="expense-amount">
+                        <div>$119.15</div>
+                        <div class="expense-available">Available</div>
+                    </div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 19%"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>Spent $30.85</span>
+                        <span>of $150</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="new-expense">
+                <div class="new-expense-icon">+</div>
+                <span>NEW EXPENSE</span>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script>
+        // Add some interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            // Date navigation
+            const prevButton = document.querySelector('.date-nav button:first-child');
+            const nextButton = document.querySelector('.date-nav button:last-child');
+            const dateSpan = document.querySelector('.date-nav span');
+            
+            const months = [
+                'January', 'February', 'March', 'April', 'May', 'June',
+                'July', 'August', 'September', 'October', 'November', 'December'
+            ];
+            
+            let currentMonth = 2; // March (0-indexed)
+            let currentYear = 2025;
+            
+            function updateDate() {
+                dateSpan.textContent = `${months[currentMonth]} ${currentYear}`;
+            }
+            
+            prevButton.addEventListener('click', function() {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                updateDate();
+            });
+            
+            nextButton.addEventListener('click', function() {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                updateDate();
+            });
+            
+            // New expense button
+            document.querySelector('.new-expense').addEventListener('click', function() {
+                alert('Add new expense category functionality would be implemented here');
+            });
+            
+            // Animate progress bars on load
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>

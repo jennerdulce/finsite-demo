@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .date-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .date-input {
+            background: #374151;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: #374151;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .report-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .report-title {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .report-period {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .report-chart {
+            height: 150px;
+            background: #374151;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .spending-chart {
+            background: linear-gradient(45deg, 
+                #ef4444 0%, #ef4444 25%,
+                #f59e0b 25%, #f59e0b 45%,
+                #10b981 45%, #10b981 65%,
+                #3b82f6 65%, #3b82f6 85%,
+                #8b5cf6 85%, #8b5cf6 100%);
+        }
+
+        .income-chart {
+            background: linear-gradient(0deg, 
+                #10b981 0%, #10b981 70%,
+                #34d399 70%, #34d399 100%);
+        }
+
+        .trend-chart {
+            background: linear-gradient(45deg, 
+                #374151 0%, #374151 30%,
+                #3b82f6 30%, #3b82f6 60%,
+                #10b981 60%, #10b981 100%);
+        }
+
+        .budget-chart {
+            background: linear-gradient(90deg, 
+                #3b82f6 0%, #3b82f6 60%,
+                #f59e0b 60%, #f59e0b 80%,
+                #374151 80%, #374151 100%);
+        }
+
+        .chart-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .chart-value {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .chart-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.6;
+            text-transform: uppercase;
+        }
+
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+        .neutral { color: #f59e0b; }
+
+        .insights-section {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .insights-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .insights-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .insight-card {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .insight-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .insight-positive { background: #10b981; }
+        .insight-warning { background: #f59e0b; }
+        .insight-info { background: #3b82f6; }
+
+        .insight-content {
+            flex: 1;
+        }
+
+        .insight-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .insight-description {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .detailed-reports {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+        }
+
+        .detailed-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .detailed-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .category-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+        }
+
+        .category-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .category-info {
+            flex: 1;
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+
+        .category-percentage {
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .category-amount {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .monthly-trend {
+            display: flex;
+            align-items: end;
+            gap: 4px;
+            height: 100px;
+            margin-bottom: 15px;
+        }
+
+        .trend-bar {
+            flex: 1;
+            background: #3b82f6;
+            border-radius: 2px 2px 0 0;
+            min-height: 20px;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+
+        .trend-bar:hover {
+            opacity: 1;
+        }
+
+        .export-section {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .export-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .export-description {
+            font-size: 14px;
+            opacity: 0.7;
+            margin-bottom: 25px;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #374151;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s ease;
+        }
+
+        .export-btn:hover {
+            background: #4b5563;
+        }
+
+        @media (max-width: 768px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .detailed-reports {
+                grid-template-columns: 1fr;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item active" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Header -->
+            <div class="header">
+                <h1>Reports & Analytics</h1>
+                <div class="header-controls">
+                    <div class="date-range">
+                        <input type="date" class="date-input" value="2025-01-01">
+                        <span>to</span>
+                        <input type="date" class="date-input" value="2025-03-17">
+                    </div>
+                    <button class="btn">Apply</button>
+                    <button class="btn btn-secondary">Custom Range</button>
+                </div>
+            </div>
+
+            <!-- Quick Reports Grid -->
+            <div class="reports-grid">
+                <!-- Spending Analysis -->
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-title">Spending Analysis</div>
+                        <div class="report-period">March 2025</div>
+                    </div>
+                    <div class="report-chart spending-chart">
+                        <div class="chart-overlay">
+                            <div class="chart-value">$1,847.32</div>
+                            <div class="chart-label">Total Spent</div>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="stat-item">
+                            <div class="stat-value negative">+12.3%</div>
+                            <div class="stat-label">vs Last Month</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">5</div>
+                            <div class="stat-label">Categories</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Income Tracking -->
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-title">Income Tracking</div>
+                        <div class="report-period">March 2025</div>
+                    </div>
+                    <div class="report-chart income-chart">
+                        <div class="chart-overlay">
+                            <div class="chart-value">$6,292.95</div>
+                            <div class="chart-label">Total Income</div>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="stat-item">
+                            <div class="stat-value positive">+5.2%</div>
+                            <div class="stat-label">vs Last Month</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Sources</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Trends -->
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-title">Monthly Trends</div>
+                        <div class="report-period">Last 6 Months</div>
+                    </div>
+                    <div class="report-chart trend-chart">
+                        <div class="chart-overlay">
+                            <div class="chart-value positive">+18.5%</div>
+                            <div class="chart-label">Net Worth Growth</div>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">$1,352.68</div>
+                            <div class="stat-label">Avg Monthly Surplus</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value positive">Improving</div>
+                            <div class="stat-label">Trend</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Budget Performance -->
+                <div class="report-card">
+                    <div class="report-header">
+                        <div class="report-title">Budget Performance</div>
+                        <div class="report-period">March 2025</div>
+                    </div>
+                    <div class="report-chart budget-chart">
+                        <div class="chart-overlay">
+                            <div class="chart-value">76.2%</div>
+                            <div class="chart-label">Budget Used</div>
+                        </div>
+                    </div>
+                    <div class="report-stats">
+                        <div class="stat-item">
+                            <div class="stat-value positive">Under Budget</div>
+                            <div class="stat-label">Status</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$188.75</div>
+                            <div class="stat-label">Remaining</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Insights -->
+            <div class="insights-section">
+                <div class="insights-title">Financial Insights</div>
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon insight-positive">📈</div>
+                        <div class="insight-content">
+                            <div class="insight-title">Great Savings Progress!</div>
+                            <div class="insight-description">You've saved 23% more this month than your target. Keep it up!</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon insight-warning">⚠️</div>
+                        <div class="insight-content">
+                            <div class="insight-title">Coffee Shop Spending Alert</div>
+                            <div class="insight-description">Your coffee spending is 180% of budget. Consider cutting back.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="insight-card">
+                        <div class="insight-icon insight-info">💡</div>
+                        <div class="insight-content">
+                            <div class="insight-title">Investment Opportunity</div>
+                            <div class="insight-description">You have extra cash. Consider increasing your investment contributions.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Reports -->
+            <div class="detailed-reports">
+                <!-- Category Breakdown -->
+                <div class="detailed-card">
+                    <div class="detailed-title">
+                        <span>Spending by Category</span>
+                        <span style="font-size: 12px; opacity: 0.6;">March 2025</span>
+                    </div>
+                    <div class="category-list">
+                        <div class="category-item">
+                            <div class="category-color" style="background: #ef4444;"></div>
+                            <div class="category-info">
+                                <div class="category-name">Groceries</div>
+                                <div class="category-percentage">34.2% of total spending</div>
+                            </div>
+                            <div class="category-amount">$632.45</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-color" style="background: #f59e0b;"></div>
+                            <div class="category-info">
+                                <div class="category-name">Restaurants</div>
+                                <div class="category-percentage">18.7% of total spending</div>
+                            </div>
+                            <div class="category-amount">$345.22</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-color" style="background: #10b981;"></div>
+                            <div class="category-info">
+                                <div class="category-name">Shopping</div>
+                                <div class="category-percentage">15.3% of total spending</div>
+                            </div>
+                            <div class="category-amount">$282.85</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-color" style="background: #3b82f6;"></div>
+                            <div class="category-info">
+                                <div class="category-name">Transportation</div>
+                                <div class="category-percentage">12.1% of total spending</div>
+                            </div>
+                            <div class="category-amount">$223.50</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-color" style="background: #8b5cf6;"></div>
+                            <div class="category-info">
+                                <div class="category-name">Entertainment</div>
+                                <div class="category-percentage">8.9% of total spending</div>
+                            </div>
+                            <div class="category-amount">$164.30</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Spending Trend -->
+                <div class="detailed-card">
+                    <div class="detailed-title">
+                        <span>6-Month Spending Trend</span>
+                        <span style="font-size: 12px; opacity: 0.6;">Oct 2024 - Mar 2025</span>
+                    </div>
+                    <div class="monthly-trend">
+                        <div class="trend-bar" style="height: 60%;" title="Oct: $1,245"></div>
+                        <div class="trend-bar" style="height: 75%;" title="Nov: $1,487"></div>
+                        <div class="trend-bar" style="height: 45%;" title="Dec: $892"></div>
+                        <div class="trend-bar" style="height: 80%;" title="Jan: $1,587"></div>
+                        <div class="trend-bar" style="height: 65%;" title="Feb: $1,289"></div>
+                        <div class="trend-bar" style="height: 93%;" title="Mar: $1,847"></div>
+                    </div>
+                    <div class="category-list">
+                        <div class="category-item">
+                            <div class="category-info">
+                                <div class="category-name">Average Monthly Spending</div>
+                                <div class="category-percentage">Based on last 6 months</div>
+                            </div>
+                            <div class="category-amount">$1,391.17</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-info">
+                                <div class="category-name">Highest Month</div>
+                                <div class="category-percentage">March 2025</div>
+                            </div>
+                            <div class="category-amount">$1,847.32</div>
+                        </div>
+                        
+                        <div class="category-item">
+                            <div class="category-info">
+                                <div class="category-name">Lowest Month</div>
+                                <div class="category-percentage">December 2024</div>
+                            </div>
+                            <div class="category-amount">$892.15</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Section -->
+            <div class="export-section">
+                <div class="export-title">Export Your Financial Data</div>
+                <div class="export-description">Download your financial reports and transaction data for tax preparation or external analysis.</div>
+                <div class="export-buttons">
+                    <button class="export-btn">
+                        <span>📄</span>
+                        Export PDF Report
+                    </button>
+                    <button class="export-btn">
+                        <span>📊</span>
+                        Export Excel/CSV
+                    </button>
+                    <button class="export-btn">
+                        <span>📋</span>
+                        Tax Summary Report
+                    </button>
+                    <button class="export-btn">
+                        <span>📈</span>
+                        Investment Summary
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Date range functionality
+            document.querySelector('.header-controls .btn').addEventListener('click', function() {
+                const startDate = document.querySelectorAll('.date-input')[0].value;
+                const endDate = document.querySelectorAll('.date-input')[1].value;
+                alert(`Applying date range: ${startDate} to ${endDate}`);
+            });
+
+            // Report card click handlers
+            document.querySelectorAll('.report-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const title = this.querySelector('.report-title').textContent;
+                    alert(`View detailed ${title} report`);
+                });
+            });
+
+            // Export functionality
+            document.querySelectorAll('.export-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const exportType = this.textContent.trim();
+                    alert(`${exportType} functionality would be implemented here`);
+                });
+            });
+
+            // Custom range button
+            document.querySelector('.btn-secondary').addEventListener('click', function() {
+                alert('Custom date range picker would be implemented here');
+            });
+
+            // Animate trend bars on load
+            setTimeout(() => {
+                document.querySelectorAll('.trend-bar').forEach(bar => {
+                    const height = bar.style.height;
+                    bar.style.height = '0%';
+                    setTimeout(() => {
+                        bar.style.height = height;
+                    }, 100);
+                });
+            }, 500);
+
+            // Simulate real-time data updates
+            setInterval(function() {
+                // Update some values occasionally
+                if (Math.random() > 0.9) {
+                    const chartValues = document.querySelectorAll('.chart-value');
+                    chartValues.forEach(value => {
+                        if (value.textContent.includes('$')) {
+                            const current = parseFloat(value.textContent.replace(/[$,]/g, ''));
+                            const change = (Math.random() - 0.5) * 10;
+                            const newValue = current + change;
+                            value.textContent = '$' + newValue.toLocaleString('en-US', {
+                                minimumFractionDigits: 2,
+                                maximumFractionDigits: 2
+                            });
+                        }
+                    });
+                }
+            }, 15000);
+        });
+    </script>
+</body>
+</html>

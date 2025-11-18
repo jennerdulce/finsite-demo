@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transactions - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .search-filters {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            background: #374151;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            color: #ffffff;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        .search-box::placeholder {
+            color: #9ca3af;
+        }
+
+        .filter-btn {
+            background: #374151;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 15px;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #3b82f6;
+        }
+
+        .summary-bar {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-amount {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+
+        .transactions-container {
+            background: #2a2a2a;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .transactions-header {
+            padding: 20px 30px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .transactions-count {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .export-btn {
+            background: #374151;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            color: #ffffff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .export-btn:hover {
+            background: #4b5563;
+        }
+
+        .transaction-list {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .month-group {
+            border-bottom: 1px solid #374151;
+        }
+
+        .month-header {
+            background: #374151;
+            padding: 15px 30px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+
+        .month-total {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .transaction-item {
+            padding: 15px 30px;
+            border-bottom: 1px solid #374151;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .transaction-item:hover {
+            background: #374151;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .income-icon { background: #10b981; }
+        .expense-icon { background: #ef4444; }
+        .transfer-icon { background: #3b82f6; }
+
+        .transaction-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .transaction-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .transaction-details {
+            font-size: 12px;
+            opacity: 0.6;
+            display: flex;
+            gap: 10px;
+        }
+
+        .transaction-category {
+            background: #4b5563;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+        }
+
+        .transaction-amount {
+            font-size: 16px;
+            font-weight: 600;
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .transaction-date {
+            font-size: 12px;
+            opacity: 0.6;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .pending {
+            opacity: 0.6;
+        }
+
+        .pending::after {
+            content: " (Pending)";
+            font-size: 10px;
+            opacity: 0.8;
+        }
+
+        .filters-panel {
+            background: #374151;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .filters-panel.active {
+            display: block;
+        }
+
+        .filter-group {
+            margin-bottom: 15px;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .filter-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-option {
+            background: #4b5563;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            color: #ffffff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .filter-option:hover, .filter-option.active {
+            background: #3b82f6;
+        }
+
+        @media (max-width: 768px) {
+            .search-filters {
+                width: 100%;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .transaction-info {
+                width: 100%;
+            }
+
+            .transaction-amount {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item active" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Header -->
+            <div class="header">
+                <h1>Transaction Activity</h1>
+                <div class="search-filters">
+                    <input type="text" class="search-box" placeholder="Search transactions...">
+                    <button class="filter-btn" id="filterToggle">Filters</button>
+                    <button class="filter-btn active">All</button>
+                    <button class="filter-btn">Income</button>
+                    <button class="filter-btn">Expenses</button>
+                    <button class="filter-btn">Pending</button>
+                </div>
+            </div>
+
+            <!-- Advanced Filters Panel -->
+            <div class="filters-panel" id="filtersPanel">
+                <div class="filter-group">
+                    <label class="filter-label">Categories</label>
+                    <div class="filter-options">
+                        <button class="filter-option active">All</button>
+                        <button class="filter-option">Groceries</button>
+                        <button class="filter-option">Coffee Shops</button>
+                        <button class="filter-option">Gas & Fuel</button>
+                        <button class="filter-option">Restaurants</button>
+                        <button class="filter-option">Shopping</button>
+                        <button class="filter-option">Income</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label class="filter-label">Accounts</label>
+                    <div class="filter-options">
+                        <button class="filter-option active">All Accounts</button>
+                        <button class="filter-option">Chase Checking</button>
+                        <button class="filter-option">Chase Savings</button>
+                        <button class="filter-option">Chase Freedom</button>
+                        <button class="filter-option">Robinhood</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Bar -->
+            <div class="summary-bar">
+                <div class="summary-item">
+                    <div class="summary-amount positive">+$3,200.00</div>
+                    <div class="summary-label">Total Income</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-amount negative">-$1,847.32</div>
+                    <div class="summary-label">Total Expenses</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-amount positive">+$1,352.68</div>
+                    <div class="summary-label">Net Income</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-amount">247</div>
+                    <div class="summary-label">Total Transactions</div>
+                </div>
+            </div>
+
+            <!-- Transactions Container -->
+            <div class="transactions-container">
+                <div class="transactions-header">
+                    <div class="transactions-count">Showing 113 transactions since 2025</div>
+                    <button class="export-btn">Export CSV</button>
+                </div>
+
+                <div class="transaction-list">
+                    <!-- Pending Transactions -->
+                    <div class="month-group">
+                        <div class="month-header">
+                            <span>▼ Pending</span>
+                            <span class="month-total">-$27.48</span>
+                        </div>
+                        <div class="transaction-item pending">
+                            <div class="transaction-icon expense-icon">🍔</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Uber.com</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Fast Food</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$24.78</div>
+                            <div class="transaction-date">Mar 5</div>
+                        </div>
+                        <div class="transaction-item pending">
+                            <div class="transaction-icon expense-icon">☕</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Work Barista</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Coffee Shops</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$2.70</div>
+                            <div class="transaction-date">Mar 3</div>
+                        </div>
+                    </div>
+
+                    <!-- March 2025 -->
+                    <div class="month-group">
+                        <div class="month-header">
+                            <span>▼ March 2025</span>
+                            <span class="month-total">+$2,985.22</span>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon income-icon">💰</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Salary Deposit - Tech Corp</div>
+                                <div class="transaction-details">
+                                    <span>Chase Checking</span>
+                                    <span class="transaction-category">Income</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount positive">+$3,200.00</div>
+                            <div class="transaction-date">Mar 15</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense-icon">🏪</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Instacart</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Groceries</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$40.22</div>
+                            <div class="transaction-date">Mar 4</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense-icon">🏪</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Convenience Store</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Groceries</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$12.30</div>
+                            <div class="transaction-date">Mar 3</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense-icon">🛍️</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Target</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Shopping</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$30.85</div>
+                            <div class="transaction-date">Mar 2</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense-icon">🏪</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Shop Rite</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Groceries</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$87.45</div>
+                            <div class="transaction-date">Mar 2</div>
+                        </div>
+                        <div class="transaction-item">
+                            <div class="transaction-icon expense-icon">🏪</div>
+                            <div class="transaction-info">
+                                <div class="transaction-title">Sprouts</div>
+                                <div class="transaction-details">
+                                    <span>Credit Card 2</span>
+                                    <span class="transaction-category">Groceries</span>
+                                </div>
+                            </div>
+                            <div class="transaction-amount negative">-$45.78</div>
+                            <div class="transaction-date">Mar 1</div>
+                        </div>
+                    </div>
+
+                    <!-- February 2025 -->
+                    <div class="month-group">
+                        <div class="month-header">
+                            <span>▶ February 2025</span>
+                            <span class="month-total">+$1,254.89</span>
+                        </div>
+                    </div>
+
+                    <!-- January 2025 -->
+                    <div class="month-group">
+                        <div class="month-header">
+                            <span>▶ January 2025</span>
+                            <span class="month-total">+$2,847.33</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter toggle
+            document.getElementById('filterToggle').addEventListener('click', function() {
+                const panel = document.getElementById('filtersPanel');
+                panel.classList.toggle('active');
+            });
+
+            // Filter buttons
+            document.querySelectorAll('.filter-btn:not(#filterToggle)').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn:not(#filterToggle)').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    filterTransactions(this.textContent.toLowerCase());
+                });
+            });
+
+            // Filter options in panel
+            document.querySelectorAll('.filter-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const group = this.closest('.filter-group');
+                    group.querySelectorAll('.filter-option').forEach(o => o.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+
+            // Month group toggle
+            document.querySelectorAll('.month-header').forEach(header => {
+                header.addEventListener('click', function() {
+                    const group = this.closest('.month-group');
+                    const transactions = group.querySelectorAll('.transaction-item');
+                    const isExpanded = this.textContent.includes('▼');
+                    
+                    if (isExpanded) {
+                        this.innerHTML = this.innerHTML.replace('▼', '▶');
+                        transactions.forEach(t => t.style.display = 'none');
+                    } else {
+                        this.innerHTML = this.innerHTML.replace('▶', '▼');
+                        transactions.forEach(t => t.style.display = 'flex');
+                    }
+                });
+            });
+
+            // Search functionality
+            document.querySelector('.search-box').addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                document.querySelectorAll('.transaction-item').forEach(item => {
+                    const title = item.querySelector('.transaction-title').textContent.toLowerCase();
+                    const details = item.querySelector('.transaction-details').textContent.toLowerCase();
+                    if (title.includes(searchTerm) || details.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+
+            // Transaction click handler
+            document.querySelectorAll('.transaction-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const title = this.querySelector('.transaction-title').textContent;
+                    alert(`View details for: ${title}`);
+                });
+            });
+
+            // Export functionality
+            document.querySelector('.export-btn').addEventListener('click', function() {
+                alert('Export to CSV functionality would be implemented here');
+            });
+
+            function filterTransactions(type) {
+                const transactions = document.querySelectorAll('.transaction-item');
+                
+                transactions.forEach(transaction => {
+                    const isIncome = transaction.querySelector('.income-icon');
+                    const isPending = transaction.classList.contains('pending');
+                    
+                    switch(type) {
+                        case 'all':
+                            transaction.style.display = 'flex';
+                            break;
+                        case 'income':
+                            transaction.style.display = isIncome ? 'flex' : 'none';
+                            break;
+                        case 'expenses':
+                            transaction.style.display = !isIncome && !isPending ? 'flex' : 'none';
+                            break;
+                        case 'pending':
+                            transaction.style.display = isPending ? 'flex' : 'none';
+                            break;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

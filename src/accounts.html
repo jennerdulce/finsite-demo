@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .main-content {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .expand-icon {
+            cursor: pointer;
+            font-size: 16px;
+            color: #888;
+        }
+
+        .net-worth-card {
+            background: #1e3a8a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .net-worth-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .net-worth-label {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .account-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .account-item {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .account-item:hover {
+            background: #4b5563;
+        }
+
+        .account-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .banking-icon { background: #3b82f6; }
+        .investment-icon { background: #10b981; }
+        .asset-icon { background: #f59e0b; }
+        .liability-icon { background: #ef4444; }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .account-type {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .account-balance {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-amount {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-label {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .add-account-btn {
+            background: #374151;
+            border: 2px dashed #6b7280;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #9ca3af;
+        }
+
+        .add-account-btn:hover {
+            background: #4b5563;
+            border-color: #9ca3af;
+        }
+
+        .recent-activity {
+            margin-top: 30px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .activity-date {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .activity-amount {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                order: 2;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item active" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="net-worth-card">
+                    <div class="net-worth-amount">$87,342.15</div>
+                    <div class="net-worth-label">Net Worth</div>
+                </div>
+
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-amount positive">$45,892.33</div>
+                        <div class="summary-label">Assets</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount negative">-$8,550.18</div>
+                        <div class="summary-label">Liabilities</div>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3 style="margin-bottom: 15px; font-size: 16px;">Recent Activity</h3>
+                    <div class="activity-item">
+                        <div class="activity-icon">💰</div>
+                        <div class="activity-info">
+                            <div class="activity-title">Salary Deposit</div>
+                            <div class="activity-date">Nov 15, 2025</div>
+                        </div>
+                        <div class="activity-amount positive">+$3,200.00</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">🏪</div>
+                        <div class="activity-info">
+                            <div class="activity-title">Grocery Store</div>
+                            <div class="activity-date">Nov 14, 2025</div>
+                        </div>
+                        <div class="activity-amount">-$127.43</div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">⛽</div>
+                        <div class="activity-info">
+                            <div class="activity-title">Gas Station</div>
+                            <div class="activity-date">Nov 13, 2025</div>
+                        </div>
+                        <div class="activity-amount">-$48.90</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="header">
+                    <h1>Accounts</h1>
+                    <button class="add-btn">
+                        <span>+</span>
+                        Add Account
+                    </button>
+                </div>
+
+                <!-- Banking Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">▼ Banking</div>
+                    </div>
+                    <div class="account-list">
+                        <div class="account-item">
+                            <div class="account-icon banking-icon">🏦</div>
+                            <div class="account-info">
+                                <div class="account-name">Chase Checking</div>
+                                <div class="account-type">Checking Account • ****4521</div>
+                            </div>
+                            <div class="account-balance">$3,247.85</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon banking-icon">💰</div>
+                            <div class="account-info">
+                                <div class="account-name">Chase Savings</div>
+                                <div class="account-type">Savings Account • ****8392</div>
+                            </div>
+                            <div class="account-balance">$15,650.22</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon banking-icon">💳</div>
+                            <div class="account-info">
+                                <div class="account-name">Chase Freedom</div>
+                                <div class="account-type">Credit Card • ****1847</div>
+                            </div>
+                            <div class="account-balance negative">-$1,245.67</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Investments Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">▼ Investments</div>
+                    </div>
+                    <div class="account-list">
+                        <div class="account-item">
+                            <div class="account-icon investment-icon">📈</div>
+                            <div class="account-info">
+                                <div class="account-name">Fidelity 401(k)</div>
+                                <div class="account-type">401(k) • ****7629</div>
+                            </div>
+                            <div class="account-balance positive">$18,942.50</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon investment-icon">💎</div>
+                            <div class="account-info">
+                                <div class="account-name">Robinhood</div>
+                                <div class="account-type">Brokerage • ****3841</div>
+                            </div>
+                            <div class="account-balance positive">$5,847.33</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon investment-icon">🎯</div>
+                            <div class="account-info">
+                                <div class="account-name">Roth IRA</div>
+                                <div class="account-type">IRA • ****9157</div>
+                            </div>
+                            <div class="account-balance positive">$12,204.43</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Assets Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">▼ Assets</div>
+                    </div>
+                    <div class="account-list">
+                        <div class="account-item">
+                            <div class="account-icon asset-icon">🏠</div>
+                            <div class="account-info">
+                                <div class="account-name">Primary Home</div>
+                                <div class="account-type">Real Estate • Estimated Value</div>
+                            </div>
+                            <div class="account-balance">$425,000.00</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon asset-icon">🚗</div>
+                            <div class="account-info">
+                                <div class="account-name">2022 Toyota Camry</div>
+                                <div class="account-type">Vehicle • KBB Value</div>
+                            </div>
+                            <div class="account-balance">$24,500.00</div>
+                        </div>
+                        <div class="add-account-btn">
+                            <span>+</span>
+                            Add Asset Account
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liabilities Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">▼ Liabilities</div>
+                    </div>
+                    <div class="account-list">
+                        <div class="account-item">
+                            <div class="account-icon liability-icon">🏠</div>
+                            <div class="account-info">
+                                <div class="account-name">Home Mortgage</div>
+                                <div class="account-type">Mortgage • ****2847</div>
+                            </div>
+                            <div class="account-balance negative">-$287,450.22</div>
+                        </div>
+                        <div class="account-item">
+                            <div class="account-icon liability-icon">🚗</div>
+                            <div class="account-info">
+                                <div class="account-name">Car Loan</div>
+                                <div class="account-type">Auto Loan • ****5739</div>
+                            </div>
+                            <div class="account-balance negative">-$18,854.29</div>
+                        </div>
+                        <div class="add-account-btn">
+                            <span>+</span>
+                            Add Liability Account
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add account functionality
+            document.querySelectorAll('.add-btn, .add-account-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('Add account functionality would be implemented here');
+                });
+            });
+
+            // Account item click handlers
+            document.querySelectorAll('.account-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const accountName = this.querySelector('.account-name').textContent;
+                    alert(`View ${accountName} details`);
+                });
+            });
+
+            // Section toggle functionality
+            document.querySelectorAll('.section-title').forEach(title => {
+                title.addEventListener('click', function() {
+                    const section = this.closest('.section');
+                    const accountList = section.querySelector('.account-list');
+                    const isExpanded = this.textContent.includes('▼');
+                    
+                    if (isExpanded) {
+                        this.textContent = this.textContent.replace('▼', '▶');
+                        accountList.style.display = 'none';
+                    } else {
+                        this.textContent = this.textContent.replace('▶', '▼');
+                        accountList.style.display = 'flex';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

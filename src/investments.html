@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investments - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: #374151;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .portfolio-summary {
+            background: #1e3a8a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .portfolio-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .portfolio-change {
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .portfolio-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: #374151;
+            border-radius: 6px;
+            padding: 2px;
+        }
+
+        .toggle-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .toggle-btn.active {
+            background: #3b82f6;
+        }
+
+        .accounts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .account-card {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .account-card:hover {
+            background: #4b5563;
+        }
+
+        .account-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 15px;
+        }
+
+        .account-info {
+            flex: 1;
+        }
+
+        .account-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .account-type {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .account-value {
+            text-align: right;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .account-change {
+            text-align: right;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .holdings-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .holding-item {
+            background: #374151;
+            border-radius: 12px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .holding-item:hover {
+            background: #4b5563;
+        }
+
+        .stock-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .holding-info {
+            flex: 1;
+        }
+
+        .stock-symbol {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .stock-name {
+            font-size: 11px;
+            opacity: 0.6;
+        }
+
+        .holding-details {
+            text-align: right;
+            min-width: 80px;
+        }
+
+        .holding-value {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .holding-change {
+            font-size: 11px;
+        }
+
+        .allocation-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .allocation-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .allocation-chart {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #3b82f6 0deg 144deg,
+                #10b981 144deg 216deg,
+                #f59e0b 216deg 288deg,
+                #ef4444 288deg 324deg,
+                #8b5cf6 324deg 360deg
+            );
+            position: relative;
+            margin: 0 auto 20px;
+        }
+
+        .allocation-chart::after {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 90px;
+            height: 90px;
+            background: #2a2a2a;
+            border-radius: 50%;
+        }
+
+        .allocation-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .legend-label {
+            font-size: 12px;
+            flex: 1;
+        }
+
+        .legend-percentage {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .stocks { background: #3b82f6; }
+        .bonds { background: #10b981; }
+        .etfs { background: #f59e0b; }
+        .crypto { background: #ef4444; }
+        .cash { background: #8b5cf6; }
+
+        .performance-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .performance-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .performance-periods {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .period-btn {
+            background: #374151;
+            border: none;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .period-btn.active {
+            background: #3b82f6;
+        }
+
+        .performance-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .performance-item {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .performance-label {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        .performance-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                order: -1;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 20px;
+            }
+
+            .portfolio-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .portfolio-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item active" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="header">
+                    <h1>Investment Portfolio</h1>
+                    <div class="header-actions">
+                        <button class="btn">Buy/Sell</button>
+                        <button class="btn btn-secondary">Rebalance</button>
+                    </div>
+                </div>
+
+                <!-- Portfolio Summary -->
+                <div class="portfolio-summary">
+                    <div class="portfolio-value">$36,994.26</div>
+                    <div class="portfolio-change positive">+$2,847.33 (+8.34%) Today</div>
+                    
+                    <div class="portfolio-stats">
+                        <div class="stat-item">
+                            <div class="stat-value positive">+12.8%</div>
+                            <div class="stat-label">YTD Return</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value positive">+18.5%</div>
+                            <div class="stat-label">1Y Return</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">$2,450</div>
+                            <div class="stat-label">Total Invested</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Investment Accounts -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Investment Accounts</div>
+                    </div>
+                    
+                    <div class="accounts-list">
+                        <div class="account-card">
+                            <div class="account-header">
+                                <div class="account-info">
+                                    <div class="account-name">Fidelity 401(k)</div>
+                                    <div class="account-type">Retirement • Employer Match</div>
+                                </div>
+                                <div>
+                                    <div class="account-value">$18,942.50</div>
+                                    <div class="account-change positive">+$1,247.33 (+7.05%)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="account-card">
+                            <div class="account-header">
+                                <div class="account-info">
+                                    <div class="account-name">Roth IRA</div>
+                                    <div class="account-type">Individual Retirement Account</div>
+                                </div>
+                                <div>
+                                    <div class="account-value">$12,204.43</div>
+                                    <div class="account-change positive">+$892.15 (+7.88%)</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="account-card">
+                            <div class="account-header">
+                                <div class="account-info">
+                                    <div class="account-name">Robinhood</div>
+                                    <div class="account-type">Taxable Brokerage</div>
+                                </div>
+                                <div>
+                                    <div class="account-value">$5,847.33</div>
+                                    <div class="account-change positive">+$707.85 (+13.78%)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Holdings -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Top Holdings</div>
+                        <div class="view-toggle">
+                            <button class="toggle-btn active">Holdings</button>
+                            <button class="toggle-btn">Performance</button>
+                        </div>
+                    </div>
+                    
+                    <div class="holdings-list">
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #1db584;">MSFT</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">Microsoft Corp</div>
+                                <div class="stock-name">12 shares • $405.03/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$4,860.36</div>
+                                <div class="holding-change positive">+3.19%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #3b82f6;">AAPL</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">Apple Inc</div>
+                                <div class="stock-name">25 shares • $148.52/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$3,713.00</div>
+                                <div class="holding-change positive">+5.87%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #f59e0b;">AMZN</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">Amazon.com Inc</div>
+                                <div class="stock-name">18 shares • $122.07/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$2,197.26</div>
+                                <div class="holding-change positive">+5.81%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #10b981;">TSLA</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">Tesla Inc</div>
+                                <div class="stock-name">8 shares • $201.25/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$1,610.00</div>
+                                <div class="holding-change negative">-2.15%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #ef4444;">NVDA</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">NVIDIA Corp</div>
+                                <div class="stock-name">15 shares • $127.80/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$1,917.00</div>
+                                <div class="holding-change positive">+12.45%</div>
+                            </div>
+                        </div>
+                        
+                        <div class="holding-item">
+                            <div class="stock-icon" style="background: #8b5cf6;">VTI</div>
+                            <div class="holding-info">
+                                <div class="stock-symbol">Vanguard Total Stock</div>
+                                <div class="stock-name">45 shares • $245.67/share</div>
+                            </div>
+                            <div class="holding-details">
+                                <div class="holding-value">$11,055.15</div>
+                                <div class="holding-change positive">+4.23%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Asset Allocation -->
+                <div class="allocation-card">
+                    <div class="allocation-title">Asset Allocation</div>
+                    <div class="allocation-chart"></div>
+                    <div class="allocation-legend">
+                        <div class="legend-item">
+                            <div class="legend-color stocks"></div>
+                            <div class="legend-label">Stocks</div>
+                            <div class="legend-percentage">68%</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color etfs"></div>
+                            <div class="legend-label">ETFs</div>
+                            <div class="legend-percentage">18%</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color bonds"></div>
+                            <div class="legend-label">Bonds</div>
+                            <div class="legend-percentage">8%</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color crypto"></div>
+                            <div class="legend-label">Crypto</div>
+                            <div class="legend-percentage">4%</div>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color cash"></div>
+                            <div class="legend-label">Cash</div>
+                            <div class="legend-percentage">2%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance -->
+                <div class="performance-card">
+                    <div class="performance-title">Performance</div>
+                    <div class="performance-periods">
+                        <button class="period-btn">1D</button>
+                        <button class="period-btn">1W</button>
+                        <button class="period-btn active">1M</button>
+                        <button class="period-btn">1Y</button>
+                        <button class="period-btn">ALL</button>
+                    </div>
+                    <div class="performance-stats">
+                        <div class="performance-item">
+                            <span class="performance-label">Total Return</span>
+                            <span class="performance-value positive">+$14,544.26</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Total Return %</span>
+                            <span class="performance-value positive">+64.75%</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Annualized Return</span>
+                            <span class="performance-value positive">+18.23%</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Best Day</span>
+                            <span class="performance-value positive">+$1,247.85</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Worst Day</span>
+                            <span class="performance-value negative">-$892.14</span>
+                        </div>
+                        <div class="performance-item">
+                            <span class="performance-label">Volatility</span>
+                            <span class="performance-value">12.4%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Buy/Sell and Rebalance functionality
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const action = this.textContent;
+                    alert(`${action} functionality would be implemented here`);
+                });
+            });
+
+            // Account card click handlers
+            document.querySelectorAll('.account-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const name = this.querySelector('.account-name').textContent;
+                    alert(`View ${name} details and transactions`);
+                });
+            });
+
+            // Holding item click handlers
+            document.querySelectorAll('.holding-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const symbol = this.querySelector('.stock-symbol').textContent;
+                    alert(`View ${symbol} details and trading options`);
+                });
+            });
+
+            // View toggle functionality
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    if (this.textContent === 'Performance') {
+                        alert('Performance view would show charts and analytics');
+                    }
+                });
+            });
+
+            // Performance period buttons
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const period = this.textContent;
+                    updatePerformanceData(period);
+                });
+            });
+
+            function updatePerformanceData(period) {
+                // Simulate updating performance data based on period
+                console.log(`Updating performance data for ${period} period`);
+                
+                // In a real app, this would make an API call to get updated data
+                // and update the performance stats accordingly
+            }
+
+            // Simulate real-time price updates
+            setInterval(function() {
+                document.querySelectorAll('.holding-change').forEach(change => {
+                    // Simulate small price fluctuations
+                    const isPositive = Math.random() > 0.5;
+                    const randomChange = (Math.random() * 2).toFixed(2);
+                    
+                    if (Math.random() > 0.8) { // Only update 20% of the time
+                        change.className = `holding-change ${isPositive ? 'positive' : 'negative'}`;
+                        change.textContent = `${isPositive ? '+' : '-'}${randomChange}%`;
+                    }
+                });
+            }, 5000);
+        });
+    </script>
+</body>
+</html>

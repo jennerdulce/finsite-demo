@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bills & Income - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+            min-height: 100vh;
+        }
+
+        .main-content {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: #374151;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-amount {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        .positive { color: #10b981; }
+        .negative { color: #ef4444; }
+        .neutral { color: #f59e0b; }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            background: #374151;
+            color: #ffffff;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bill-item, .income-item {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .bill-item:hover, .income-item:hover {
+            background: #4b5563;
+        }
+
+        .item-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .bill-icon { background: #ef4444; }
+        .income-icon { background: #10b981; }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .item-details {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .item-amount {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .item-status {
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .status-due { background: #fef3c7; color: #92400e; }
+        .status-overdue { background: #fecaca; color: #991b1b; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-scheduled { background: #dbeafe; color: #1e40af; }
+
+        .calendar-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .calendar-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #ffffff;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .calendar-day.today {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .calendar-day.has-bill {
+            background: #ef4444;
+        }
+
+        .calendar-day.has-income {
+            background: #10b981;
+        }
+
+        .calendar-day-header {
+            font-size: 10px;
+            opacity: 0.6;
+            text-align: center;
+            padding: 5px;
+        }
+
+        .upcoming-card {
+            background: #2a2a2a;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .upcoming-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .upcoming-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .upcoming-item:last-child {
+            border-bottom: none;
+        }
+
+        .upcoming-date {
+            font-size: 10px;
+            background: #374151;
+            padding: 4px 8px;
+            border-radius: 6px;
+            min-width: 40px;
+            text-align: center;
+        }
+
+        .upcoming-info {
+            flex: 1;
+        }
+
+        .upcoming-name {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .upcoming-amount {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sidebar {
+                order: -1;
+            }
+
+            .summary-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .header-actions {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item active" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Main Content -->
+            <div class="main-content">
+                <div class="header">
+                    <h1>Bills & Income</h1>
+                    <div class="header-actions">
+                        <button class="btn">Add Bill</button>
+                        <button class="btn btn-secondary">Add Income</button>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="summary-cards">
+                    <div class="summary-card">
+                        <div class="summary-amount positive">$6,292.95</div>
+                        <div class="summary-label">Monthly Income</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount negative">-$1,513.71</div>
+                        <div class="summary-label">Monthly Bills</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount neutral">$38.16</div>
+                        <div class="summary-label">Subscriptions</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount positive">$4,741.08</div>
+                        <div class="summary-label">Net Income</div>
+                    </div>
+                </div>
+
+                <!-- Bills Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Recurring Bills</div>
+                        <button class="add-btn">
+                            <span>+</span>
+                            Add Bill
+                        </button>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon bill-icon">🏠</div>
+                        <div class="item-info">
+                            <div class="item-name">Rent</div>
+                            <div class="item-details">Due Mar 12 • Monthly • Auto-pay enabled</div>
+                        </div>
+                        <div class="item-amount negative">$1,300.00</div>
+                        <div class="item-status status-scheduled">Scheduled</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon bill-icon">💡</div>
+                        <div class="item-info">
+                            <div class="item-name">Gas Bill</div>
+                            <div class="item-details">Due in 6 days • Monthly</div>
+                        </div>
+                        <div class="item-amount negative">$35.20</div>
+                        <div class="item-status status-due">Due</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon bill-icon">🌐</div>
+                        <div class="item-info">
+                            <div class="item-name">Internet</div>
+                            <div class="item-details">Due in 2 days • Monthly • Auto-pay enabled</div>
+                        </div>
+                        <div class="item-amount negative">$51.20</div>
+                        <div class="item-status status-scheduled">Scheduled</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon bill-icon">📱</div>
+                        <div class="item-info">
+                            <div class="item-name">Phone Bill</div>
+                            <div class="item-details">Due Mar 25 • Monthly • Verizon</div>
+                        </div>
+                        <div class="item-amount negative">$85.50</div>
+                        <div class="item-status status-paid">Paid</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon bill-icon">🚗</div>
+                        <div class="item-info">
+                            <div class="item-name">Car Insurance</div>
+                            <div class="item-details">Due Mar 18 • Monthly • State Farm</div>
+                        </div>
+                        <div class="item-amount negative">$127.45</div>
+                        <div class="item-status status-due">Due</div>
+                    </div>
+                </div>
+
+                <!-- Subscriptions Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Subscriptions</div>
+                        <button class="add-btn">
+                            <span>+</span>
+                            Add Subscription
+                        </button>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon" style="background: #1db954;">🎵</div>
+                        <div class="item-info">
+                            <div class="item-name">Spotify</div>
+                            <div class="item-details">Due in 5 days • Monthly • Premium</div>
+                        </div>
+                        <div class="item-amount negative">$12.71</div>
+                        <div class="item-status status-scheduled">Scheduled</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon" style="background: #e50914;">📺</div>
+                        <div class="item-info">
+                            <div class="item-name">Netflix</div>
+                            <div class="item-details">Due Mar 22 • Monthly • Standard Plan</div>
+                        </div>
+                        <div class="item-amount negative">$15.49</div>
+                        <div class="item-status status-paid">Paid</div>
+                    </div>
+
+                    <div class="bill-item">
+                        <div class="item-icon" style="background: #ff9500;">☁️</div>
+                        <div class="item-info">
+                            <div class="item-name">iCloud Storage</div>
+                            <div class="item-details">Due Mar 28 • Monthly • 200GB</div>
+                        </div>
+                        <div class="item-amount negative">$2.99</div>
+                        <div class="item-status status-scheduled">Scheduled</div>
+                    </div>
+                </div>
+
+                <!-- Income Section -->
+                <div class="section">
+                    <div class="section-header">
+                        <div class="section-title">Income Sources</div>
+                        <button class="add-btn">
+                            <span>+</span>
+                            Add Income
+                        </button>
+                    </div>
+
+                    <div class="income-item">
+                        <div class="item-icon income-icon">💼</div>
+                        <div class="item-info">
+                            <div class="item-name">Tech Corp Salary</div>
+                            <div class="item-details">Every 15th • Monthly • Direct Deposit</div>
+                        </div>
+                        <div class="item-amount positive">$5,200.00</div>
+                        <div class="item-status status-scheduled">Scheduled</div>
+                    </div>
+
+                    <div class="income-item">
+                        <div class="item-icon income-icon">💻</div>
+                        <div class="item-info">
+                            <div class="item-name">Freelance Work</div>
+                            <div class="item-details">Variable • Project-based</div>
+                        </div>
+                        <div class="item-amount positive">$892.95</div>
+                        <div class="item-status status-paid">Received</div>
+                    </div>
+
+                    <div class="income-item">
+                        <div class="item-icon income-icon">📊</div>
+                        <div class="item-info">
+                            <div class="item-name">Investment Dividends</div>
+                            <div class="item-details">Quarterly • Robinhood</div>
+                        </div>
+                        <div class="item-amount positive">$200.00</div>
+                        <div class="item-status status-scheduled">Expected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Calendar Card -->
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <div class="calendar-title">March 2025</div>
+                        <div class="calendar-nav">
+                            <button class="nav-btn">‹</button>
+                            <button class="nav-btn">›</button>
+                        </div>
+                    </div>
+                    
+                    <div class="calendar-grid">
+                        <div class="calendar-day-header">Sun</div>
+                        <div class="calendar-day-header">Mon</div>
+                        <div class="calendar-day-header">Tue</div>
+                        <div class="calendar-day-header">Wed</div>
+                        <div class="calendar-day-header">Thu</div>
+                        <div class="calendar-day-header">Fri</div>
+                        <div class="calendar-day-header">Sat</div>
+                        
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day"></div>
+                        <div class="calendar-day">1</div>
+                        <div class="calendar-day">2</div>
+                        <div class="calendar-day">3</div>
+                        <div class="calendar-day">4</div>
+                        <div class="calendar-day">5</div>
+                        <div class="calendar-day">6</div>
+                        <div class="calendar-day">7</div>
+                        <div class="calendar-day">8</div>
+                        <div class="calendar-day">9</div>
+                        <div class="calendar-day">10</div>
+                        <div class="calendar-day">11</div>
+                        <div class="calendar-day has-income">12</div>
+                        <div class="calendar-day">13</div>
+                        <div class="calendar-day">14</div>
+                        <div class="calendar-day has-income">15</div>
+                        <div class="calendar-day">16</div>
+                        <div class="calendar-day today">17</div>
+                        <div class="calendar-day has-bill">18</div>
+                        <div class="calendar-day">19</div>
+                        <div class="calendar-day">20</div>
+                        <div class="calendar-day">21</div>
+                        <div class="calendar-day">22</div>
+                        <div class="calendar-day has-bill">23</div>
+                        <div class="calendar-day">24</div>
+                        <div class="calendar-day">25</div>
+                        <div class="calendar-day">26</div>
+                        <div class="calendar-day">27</div>
+                        <div class="calendar-day">28</div>
+                        <div class="calendar-day">29</div>
+                        <div class="calendar-day">30</div>
+                        <div class="calendar-day">31</div>
+                    </div>
+                </div>
+
+                <!-- Upcoming Items -->
+                <div class="upcoming-card">
+                    <div class="upcoming-title">Next 7 Days</div>
+                    
+                    <div class="upcoming-item">
+                        <div class="upcoming-date">Mar 18</div>
+                        <div class="upcoming-info">
+                            <div class="upcoming-name">Car Insurance</div>
+                        </div>
+                        <div class="upcoming-amount negative">-$127.45</div>
+                    </div>
+                    
+                    <div class="upcoming-item">
+                        <div class="upcoming-date">Mar 19</div>
+                        <div class="upcoming-info">
+                            <div class="upcoming-name">Internet Bill</div>
+                        </div>
+                        <div class="upcoming-amount negative">-$51.20</div>
+                    </div>
+                    
+                    <div class="upcoming-item">
+                        <div class="upcoming-date">Mar 22</div>
+                        <div class="upcoming-info">
+                            <div class="upcoming-name">Spotify</div>
+                        </div>
+                        <div class="upcoming-amount negative">-$12.71</div>
+                    </div>
+                    
+                    <div class="upcoming-item">
+                        <div class="upcoming-date">Mar 23</div>
+                        <div class="upcoming-info">
+                            <div class="upcoming-name">Gas Bill</div>
+                        </div>
+                        <div class="upcoming-amount negative">-$35.20</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add bill/income functionality
+            document.querySelectorAll('.btn, .add-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const type = this.textContent.toLowerCase();
+                    alert(`Add ${type} functionality would be implemented here`);
+                });
+            });
+
+            // Bill/Income item click handlers
+            document.querySelectorAll('.bill-item, .income-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const name = this.querySelector('.item-name').textContent;
+                    alert(`Edit ${name} details`);
+                });
+            });
+
+            // Calendar navigation
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('Calendar navigation would be implemented here');
+                });
+            });
+
+            // Calendar day click
+            document.querySelectorAll('.calendar-day').forEach(day => {
+                if (day.textContent) {
+                    day.addEventListener('click', function() {
+                        const date = this.textContent;
+                        alert(`View bills/income for March ${date}, 2025`);
+                    });
+                }
+            });
+
+            // Upcoming item click
+            document.querySelectorAll('.upcoming-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const name = this.querySelector('.upcoming-name').textContent;
+                    alert(`Quick pay or edit ${name}`);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

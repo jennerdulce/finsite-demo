@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Savings Goals - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+        }
+
+        .dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-secondary {
+            background: #374151;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .goals-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .goal-card {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 25px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .goal-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .goal-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .goal-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .home-goal { background: #3b82f6; }
+        .vacation-goal { background: #10b981; }
+        .emergency-goal { background: #f59e0b; }
+        .car-goal { background: #8b5cf6; }
+
+        .goal-info {
+            flex: 1;
+        }
+
+        .goal-name {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .goal-target {
+            font-size: 12px;
+            opacity: 0.6;
+        }
+
+        .goal-progress {
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #374151;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            transition: width 0.3s ease;
+            border-radius: 6px;
+        }
+
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 10px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .progress-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .saved-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #10b981;
+        }
+
+        .target-amount {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .goal-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #374151;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.6;
+            text-transform: uppercase;
+        }
+
+        .goal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .action-btn {
+            flex: 1;
+            background: #374151;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .action-btn.primary {
+            background: #3b82f6;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .add-goal-card {
+            background: #374151;
+            border: 2px dashed #6b7280;
+            border-radius: 20px;
+            padding: 40px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .add-goal-card:hover {
+            background: #4b5563;
+            border-color: #9ca3af;
+            color: #ffffff;
+        }
+
+        .add-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #4b5563;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .summary-section {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .summary-card {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .summary-amount {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            opacity: 0.7;
+            text-transform: uppercase;
+        }
+
+        .positive { color: #10b981; }
+        .neutral { color: #f59e0b; }
+
+        .tips-section {
+            background: #2a2a2a;
+            border-radius: 20px;
+            padding: 30px;
+        }
+
+        .tips-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .tip-item {
+            background: #374151;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .tip-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #3b82f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .tip-content {
+            flex: 1;
+        }
+
+        .tip-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tip-description {
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .goals-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .goal-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item active" title="Goals">🎯</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="dashboard">
+            <!-- Header -->
+            <div class="header">
+                <h1>Savings Goals</h1>
+                <div class="header-actions">
+                    <button class="btn">Create Goal</button>
+                    <button class="btn btn-secondary">Auto-Save Rules</button>
+                </div>
+            </div>
+
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <div class="summary-title">Goals Overview</div>
+                <div class="summary-grid">
+                    <div class="summary-card">
+                        <div class="summary-amount positive">$48,571</div>
+                        <div class="summary-label">Total Saved</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount neutral">$51,429</div>
+                        <div class="summary-label">Left to Save</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount">$100,000</div>
+                        <div class="summary-label">Total Goals</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-amount positive">48.6%</div>
+                        <div class="summary-label">Overall Progress</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Container -->
+            <div class="goals-container">
+                <!-- Home Down Payment Goal -->
+                <div class="goal-card">
+                    <div class="goal-header">
+                        <div class="goal-icon home-goal">🏠</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Home Down Payment</div>
+                            <div class="goal-target">Target by Dec 2026</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 30%"></div>
+                            <div class="progress-text">30%</div>
+                        </div>
+                        <div class="progress-details">
+                            <div class="saved-amount">$15,000</div>
+                            <div class="target-amount">of $50,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">$1,429</div>
+                            <div class="stat-label">Monthly Need</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">18 months</div>
+                            <div class="stat-label">Time Left</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-actions">
+                        <button class="action-btn primary">Add Money</button>
+                        <button class="action-btn">Edit Goal</button>
+                    </div>
+                </div>
+
+                <!-- Emergency Fund Goal -->
+                <div class="goal-card">
+                    <div class="goal-header">
+                        <div class="goal-icon emergency-goal">🚨</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Emergency Fund</div>
+                            <div class="goal-target">6 months expenses</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%"></div>
+                            <div class="progress-text">85%</div>
+                        </div>
+                        <div class="progress-details">
+                            <div class="saved-amount">$12,750</div>
+                            <div class="target-amount">of $15,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">$225</div>
+                            <div class="stat-label">Monthly Need</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">3 months</div>
+                            <div class="stat-label">Time Left</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-actions">
+                        <button class="action-btn primary">Add Money</button>
+                        <button class="action-btn">Edit Goal</button>
+                    </div>
+                </div>
+
+                <!-- Vacation Goal -->
+                <div class="goal-card">
+                    <div class="goal-header">
+                        <div class="goal-icon vacation-goal">✈️</div>
+                        <div class="goal-info">
+                            <div class="goal-name">Europe Vacation</div>
+                            <div class="goal-target">Target by Jun 2025</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 65%"></div>
+                            <div class="progress-text">65%</div>
+                        </div>
+                        <div class="progress-details">
+                            <div class="saved-amount">$3,250</div>
+                            <div class="target-amount">of $5,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">$250</div>
+                            <div class="stat-label">Monthly Need</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">7 months</div>
+                            <div class="stat-label">Time Left</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-actions">
+                        <button class="action-btn primary">Add Money</button>
+                        <button class="action-btn">Edit Goal</button>
+                    </div>
+                </div>
+
+                <!-- New Car Goal -->
+                <div class="goal-card">
+                    <div class="goal-header">
+                        <div class="goal-icon car-goal">🚗</div>
+                        <div class="goal-info">
+                            <div class="goal-name">New Car</div>
+                            <div class="goal-target">Target by Sep 2025</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 58%"></div>
+                            <div class="progress-text">58%</div>
+                        </div>
+                        <div class="progress-details">
+                            <div class="saved-amount">$17,571</div>
+                            <div class="target-amount">of $30,000</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">$1,243</div>
+                            <div class="stat-label">Monthly Need</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">10 months</div>
+                            <div class="stat-label">Time Left</div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-actions">
+                        <button class="action-btn primary">Add Money</button>
+                        <button class="action-btn">Edit Goal</button>
+                    </div>
+                </div>
+
+                <!-- Add New Goal Card -->
+                <div class="add-goal-card">
+                    <div class="add-icon">+</div>
+                    <div>
+                        <div style="font-weight: 600; margin-bottom: 8px;">Create New Goal</div>
+                        <div style="font-size: 12px;">Set a new savings target</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Savings Tips Section -->
+            <div class="tips-section">
+                <div class="tips-title">Savings Tips & Insights</div>
+                
+                <div class="tip-item">
+                    <div class="tip-icon">💡</div>
+                    <div class="tip-content">
+                        <div class="tip-title">Automate Your Savings</div>
+                        <div class="tip-description">Set up automatic transfers to reach your goals faster. Even $50/week adds up to $2,600/year!</div>
+                    </div>
+                </div>
+                
+                <div class="tip-item">
+                    <div class="tip-icon">📈</div>
+                    <div class="tip-content">
+                        <div class="tip-title">High-Yield Savings Account</div>
+                        <div class="tip-description">Your emergency fund could earn an extra $127/year with a 4.5% APY account.</div>
+                    </div>
+                </div>
+                
+                <div class="tip-item">
+                    <div class="tip-icon">🎯</div>
+                    <div class="tip-content">
+                        <div class="tip-title">Goal Progress Update</div>
+                        <div class="tip-description">You're ahead of schedule on 2 goals! Consider increasing your vacation fund by 20%.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create Goal functionality
+            document.querySelectorAll('.btn, .add-goal-card').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (this.classList.contains('add-goal-card') || this.textContent.includes('Create')) {
+                        alert('Create new savings goal functionality would be implemented here');
+                    } else if (this.textContent.includes('Auto-Save')) {
+                        alert('Auto-save rules configuration would be implemented here');
+                    }
+                });
+            });
+
+            // Goal card click handlers
+            document.querySelectorAll('.goal-card').forEach(card => {
+                card.addEventListener('click', function(e) {
+                    if (!e.target.closest('.goal-actions')) {
+                        const name = this.querySelector('.goal-name').textContent;
+                        alert(`View detailed progress for ${name}`);
+                    }
+                });
+            });
+
+            // Action button handlers
+            document.querySelectorAll('.action-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const goalName = this.closest('.goal-card').querySelector('.goal-name').textContent;
+                    const action = this.textContent;
+                    
+                    if (action.includes('Add Money')) {
+                        alert(`Add money to ${goalName} - would show deposit interface`);
+                    } else if (action.includes('Edit')) {
+                        alert(`Edit ${goalName} settings - would show goal configuration`);
+                    }
+                });
+            });
+
+            // Animate progress bars on load
+            setTimeout(() => {
+                document.querySelectorAll('.progress-fill').forEach(bar => {
+                    const width = bar.style.width;
+                    bar.style.width = '0%';
+                    setTimeout(() => {
+                        bar.style.width = width;
+                    }, 100);
+                });
+            }, 500);
+
+            // Simulate goal updates
+            setInterval(function() {
+                // Simulate small progress updates
+                const progressBars = document.querySelectorAll('.progress-fill');
+                progressBars.forEach(bar => {
+                    if (Math.random() > 0.95) { // Very occasional updates
+                        const currentWidth = parseInt(bar.style.width);
+                        if (currentWidth < 95) {
+                            const newWidth = Math.min(currentWidth + 0.1, 100);
+                            bar.style.width = newWidth + '%';
+                            bar.nextElementSibling.textContent = Math.round(newWidth) + '%';
+                        }
+                    }
+                });
+            }, 10000);
+        });
+    </script>
+</body>
+</html>
