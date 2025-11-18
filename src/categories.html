@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Financial Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 60px;
+            height: 100vh;
+            background: #0f0f0f;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #3b82f6;
+        }
+
+        .main-container {
+            margin-left: 60px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .date-filter {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: #374151;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn.active {
+            background: #3b82f6;
+        }
+
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+        }
+
+        .category-card {
+            background: #2a2a2a;
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .category-card:hover {
+            transform: translateY(-4px);
+            border-color: #3b82f6;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .category-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .category-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .category-amount {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .chart-container {
+            height: 120px;
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .bar-chart {
+            display: flex;
+            align-items: end;
+            height: 100%;
+            gap: 4px;
+            padding: 10px 0;
+        }
+
+        .bar {
+            flex: 1;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 2px 2px 0 0;
+            min-height: 8px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .bar:hover {
+            background: linear-gradient(to top, #2563eb, #3b82f6);
+        }
+
+        .category-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9ca3af;
+            margin-top: 15px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.9);
+            background: #1f2937;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .modal-overlay.show .modal {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 25px 30px;
+            border-bottom: 1px solid #374151;
+        }
+
+        .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #9ca3af;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: #ffffff;
+        }
+
+        .modal-content {
+            padding: 30px;
+            max-height: calc(90vh - 100px);
+            overflow-y: auto;
+        }
+
+        .detailed-chart {
+            height: 200px;
+            background: #374151;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            position: relative;
+            display: flex;
+            align-items: end;
+            padding: 20px;
+            gap: 6px;
+        }
+
+        .detailed-bar {
+            flex: 1;
+            background: linear-gradient(to top, #3b82f6, #60a5fa);
+            border-radius: 3px 3px 0 0;
+            min-height: 10px;
+        }
+
+        .transactions-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #ffffff;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #374151;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .transaction-icon {
+            width: 36px;
+            height: 36px;
+            background: #374151;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .transaction-details h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .transaction-details p {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .transaction-amount {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .housing { background: #ef4444; }
+        .health { background: #10b981; }
+        .expenses { background: #f59e0b; }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 20px;
+            }
+
+            .categories-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal {
+                width: 95%;
+                margin: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
+        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
+        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
+        <a href="bills.html" class="nav-item" title="Bills">💳</a>
+        <a href="investments.html" class="nav-item" title="Investments">📈</a>
+        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
+        <a href="categories.html" class="nav-item active" title="Categories">📂</a>
+        <a href="reports.html" class="nav-item" title="Reports">📊</a>
+    </nav>
+
+    <div class="main-container">
+        <div class="header">
+            <h1>Spending Categories</h1>
+            <div class="date-filter">
+                <button class="filter-btn">This Week</button>
+                <button class="filter-btn active">This Month</button>
+                <button class="filter-btn">This Year</button>
+            </div>
+        </div>
+
+        <div class="categories-grid">
+            <!-- Housing Category -->
+            <div class="category-card" data-category="housing">
+                <div class="category-header">
+                    <div class="category-info">
+                        <div class="category-icon housing">🏠</div>
+                        <div class="category-name">Housing</div>
+                    </div>
+                    <div class="category-amount">$2,847</div>
+                </div>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar" style="height: 85%;" data-amount="$890" data-week="Week 1"></div>
+                        <div class="bar" style="height: 92%;" data-amount="$976" data-week="Week 2"></div>
+                        <div class="bar" style="height: 78%;" data-amount="$823" data-week="Week 3"></div>
+                        <div class="bar" style="height: 45%;" data-amount="$158" data-week="Week 4"></div>
+                    </div>
+                </div>
+                <div class="category-stats">
+                    <span>12 transactions</span>
+                    <span>+8% vs last month</span>
+                </div>
+            </div>
+
+            <!-- Health Category -->
+            <div class="category-card" data-category="health">
+                <div class="category-header">
+                    <div class="category-info">
+                        <div class="category-icon health">🏥</div>
+                        <div class="category-name">Health</div>
+                    </div>
+                    <div class="category-amount">$1,245</div>
+                </div>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar" style="height: 35%;" data-amount="$125" data-week="Week 1"></div>
+                        <div class="bar" style="height: 88%;" data-amount="$456" data-week="Week 2"></div>
+                        <div class="bar" style="height: 65%;" data-amount="$324" data-week="Week 3"></div>
+                        <div class="bar" style="height: 72%;" data-amount="$340" data-week="Week 4"></div>
+                    </div>
+                </div>
+                <div class="category-stats">
+                    <span>8 transactions</span>
+                    <span>-12% vs last month</span>
+                </div>
+            </div>
+
+            <!-- Expenses Category -->
+            <div class="category-card" data-category="expenses">
+                <div class="category-header">
+                    <div class="category-info">
+                        <div class="category-icon expenses">💰</div>
+                        <div class="category-name">Expenses</div>
+                    </div>
+                    <div class="category-amount">$1,892</div>
+                </div>
+                <div class="chart-container">
+                    <div class="bar-chart">
+                        <div class="bar" style="height: 72%;" data-amount="$432" data-week="Week 1"></div>
+                        <div class="bar" style="height: 56%;" data-amount="$298" data-week="Week 2"></div>
+                        <div class="bar" style="height: 95%;" data-amount="$678" data-week="Week 3"></div>
+                        <div class="bar" style="height: 68%;" data-amount="$484" data-week="Week 4"></div>
+                    </div>
+                </div>
+                <div class="category-stats">
+                    <span>24 transactions</span>
+                    <span>+5% vs last month</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">
+                    <div class="category-icon" id="modalIcon">🏠</div>
+                    <div>
+                        <h2 id="modalCategoryName">Housing</h2>
+                        <p style="color: #9ca3af; font-size: 14px;" id="modalAmount">$2,847 this month</p>
+                    </div>
+                </div>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-content">
+                <div class="detailed-chart" id="detailedChart">
+                    <!-- Detailed chart bars will be generated here -->
+                </div>
+                
+                <div class="transactions-section">
+                    <h3>Recent Transactions</h3>
+                    <div id="transactionsList">
+                        <!-- Transactions will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample transaction data
+        const categoryData = {
+            housing: {
+                name: 'Housing',
+                icon: '🏠',
+                amount: '$2,847',
+                color: '#ef4444',
+                transactions: [
+                    { name: 'Rent Payment', date: 'Nov 1, 2025', amount: '$1,200', icon: '🏠' },
+                    { name: 'Utilities - Electric', date: 'Nov 5, 2025', amount: '$156', icon: '⚡' },
+                    { name: 'Internet Service', date: 'Nov 8, 2025', amount: '$89', icon: '📡' },
+                    { name: 'Water Bill', date: 'Nov 12, 2025', amount: '$67', icon: '💧' },
+                    { name: 'Maintenance Fee', date: 'Nov 15, 2025', amount: '$125', icon: '🔧' },
+                ]
+            },
+            health: {
+                name: 'Health',
+                icon: '🏥',
+                amount: '$1,245',
+                color: '#10b981',
+                transactions: [
+                    { name: 'Doctor Visit', date: 'Nov 3, 2025', amount: '$250', icon: '👨‍⚕️' },
+                    { name: 'Prescription', date: 'Nov 7, 2025', amount: '$45', icon: '💊' },
+                    { name: 'Dental Cleaning', date: 'Nov 10, 2025', amount: '$125', icon: '🦷' },
+                    { name: 'Lab Tests', date: 'Nov 14, 2025', amount: '$89', icon: '🧪' },
+                    { name: 'Physical Therapy', date: 'Nov 16, 2025', amount: '$75', icon: '🏃‍♂️' },
+                ]
+            },
+            expenses: {
+                name: 'Expenses',
+                icon: '💰',
+                amount: '$1,892',
+                color: '#f59e0b',
+                transactions: [
+                    { name: 'Grocery Store', date: 'Nov 2, 2025', amount: '$156', icon: '🛒' },
+                    { name: 'Gas Station', date: 'Nov 4, 2025', amount: '$78', icon: '⛽' },
+                    { name: 'Coffee Shop', date: 'Nov 6, 2025', amount: '$24', icon: '☕' },
+                    { name: 'Restaurant', date: 'Nov 9, 2025', amount: '$89', icon: '🍽️' },
+                    { name: 'Online Shopping', date: 'Nov 13, 2025', amount: '$245', icon: '📦' },
+                ]
+            }
+        };
+
+        // Add click handlers to category cards
+        document.querySelectorAll('.category-card').forEach(card => {
+            card.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                openModal(category);
+            });
+        });
+
+        // Add hover effects to bars
+        document.querySelectorAll('.bar').forEach(bar => {
+            bar.addEventListener('mouseenter', function(e) {
+                // Create tooltip for bar
+                const tooltip = document.createElement('div');
+                tooltip.className = 'bar-tooltip';
+                tooltip.innerHTML = `
+                    <div style="font-weight: 600;">${this.getAttribute('data-week')}</div>
+                    <div style="color: #3b82f6;">${this.getAttribute('data-amount')}</div>
+                `;
+                tooltip.style.cssText = `
+                    position: fixed;
+                    background: #1f2937;
+                    border: 1px solid #374151;
+                    border-radius: 8px;
+                    padding: 8px 12px;
+                    font-size: 12px;
+                    color: white;
+                    pointer-events: none;
+                    z-index: 1000;
+                    transform: translateX(-50%);
+                `;
+                
+                document.body.appendChild(tooltip);
+                
+                const updatePosition = (e) => {
+                    tooltip.style.left = e.clientX + 'px';
+                    tooltip.style.top = (e.clientY - 50) + 'px';
+                };
+                
+                updatePosition(e);
+                this._mouseMoveHandler = updatePosition;
+                document.addEventListener('mousemove', this._mouseMoveHandler);
+            });
+            
+            bar.addEventListener('mouseleave', function() {
+                const tooltip = document.querySelector('.bar-tooltip');
+                if (tooltip) tooltip.remove();
+                
+                if (this._mouseMoveHandler) {
+                    document.removeEventListener('mousemove', this._mouseMoveHandler);
+                    this._mouseMoveHandler = null;
+                }
+            });
+        });
+
+        function openModal(categoryKey) {
+            const data = categoryData[categoryKey];
+            const modal = document.getElementById('categoryModal');
+            
+            // Update modal content
+            document.getElementById('modalIcon').textContent = data.icon;
+            document.getElementById('modalIcon').style.background = data.color;
+            document.getElementById('modalCategoryName').textContent = data.name;
+            document.getElementById('modalAmount').textContent = data.amount + ' this month';
+            
+            // Generate detailed chart
+            const chartContainer = document.getElementById('detailedChart');
+            chartContainer.innerHTML = '';
+            
+            // Create 30 daily bars for detailed view
+            for (let i = 1; i <= 30; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'detailed-bar';
+                bar.style.height = Math.random() * 80 + 20 + '%';
+                chartContainer.appendChild(bar);
+            }
+            
+            // Populate transactions
+            const transactionsList = document.getElementById('transactionsList');
+            transactionsList.innerHTML = '';
+            
+            data.transactions.forEach(transaction => {
+                const transactionItem = document.createElement('div');
+                transactionItem.className = 'transaction-item';
+                transactionItem.innerHTML = `
+                    <div class="transaction-info">
+                        <div class="transaction-icon">${transaction.icon}</div>
+                        <div class="transaction-details">
+                            <h4>${transaction.name}</h4>
+                            <p>${transaction.date}</p>
+                        </div>
+                    </div>
+                    <div class="transaction-amount">${transaction.amount}</div>
+                `;
+                transactionsList.appendChild(transactionItem);
+            });
+            
+            // Show modal
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('categoryModal');
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+
+        // Close modal when clicking overlay
+        document.getElementById('categoryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Filter button functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
