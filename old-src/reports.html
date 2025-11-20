@@ -18,42 +18,127 @@
             min-height: 100vh;
         }
 
-        .nav-sidebar {
+        .top-nav {
             position: fixed;
-            left: 0;
             top: 0;
-            width: 60px;
-            height: 100vh;
-            background: #0f0f0f;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #1a1a1a;
             display: flex;
-            flex-direction: column;
             align-items: center;
-            padding: 20px 0;
-            z-index: 1000;
+            padding: 0 20px;
+            z-index: 1001;
         }
 
-        .nav-item {
-            width: 40px;
-            height: 40px;
-            margin: 10px 0;
-            background: #2a2a2a;
-            border-radius: 8px;
+        .top-nav-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .top-nav-right {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .nav-icon {
+            width: 32px;
+            height: 32px;
+            background: #374151;
+            border: none;
+            border-radius: 6px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: background 0.2s ease;
-            text-decoration: none;
+            transition: all 0.2s ease;
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        .nav-icon:hover {
+            background: #4b5563;
             color: #ffffff;
         }
 
-        .nav-item:hover, .nav-item.active {
+        .nav-icon.active {
+            background: #3b82f6;
+            color: #ffffff;
+        }
+
+        .greeting {
+            font-size: 18px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-left: 10px;
+        }
+
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            width: 200px;
+            height: calc(100vh - 60px);
+            background: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-sidebar.hidden {
+            transform: translateX(-200px);
+        }
+
+        .nav-item {
+            width: 100%;
+            height: 48px;
+            margin: 2px 0;
+            background: transparent;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        .nav-item:hover {
+            background: #2a2a2a;
+        }
+
+        .nav-item.active {
             background: #3b82f6;
         }
 
+        .nav-icon {
+            width: 20px;
+            margin-right: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-label {
+            flex: 1;
+        }
+
         .main-container {
-            margin-left: 60px;
-            min-height: 100vh;
+            margin-left: 200px;
+            margin-top: 60px;
+            min-height: calc(100vh - 60px);
+            transition: margin-left 0.3s ease;
+        }
+
+        .main-container.sidebar-hidden {
+            margin-left: 0;
         }
 
         .dashboard {
@@ -441,18 +526,82 @@
     </style>
 </head>
 <body>
-    <!-- Navigation Sidebar -->
-    <nav class="nav-sidebar">
-        <a href="dashboard.html" class="nav-item" title="Dashboard">📊</a>
-        <a href="accounts.html" class="nav-item" title="Accounts">🏦</a>
-        <a href="transactions.html" class="nav-item" title="Transactions">📋</a>
-        <a href="bills.html" class="nav-item" title="Bills">💳</a>
-        <a href="investments.html" class="nav-item" title="Investments">📈</a>
-        <a href="goals.html" class="nav-item" title="Goals">🎯</a>
-        <a href="reports.html" class="nav-item active" title="Reports">📊</a>
+    <!-- Top Navigation -->
+    <nav class="top-nav">
+        <div class="top-nav-left">
+            <button class="nav-icon" id="sidebarToggle" title="Toggle Sidebar">
+                <span>☰</span>
+            </button>
+            <button class="nav-icon" title="Search">
+                <span>🔍</span>
+            </button>
+            <button class="nav-icon" title="Notifications">
+                <span>🔔</span>
+            </button>
+            <button class="nav-icon" title="Settings">
+                <span>⚙️</span>
+            </button>
+            <button class="nav-icon" title="Menu">
+                <span>☰</span>
+            </button>
+            <div class="greeting">Good evening, Jenner!</div>
+        </div>
+        <div class="top-nav-right">
+            <button class="nav-icon" title="Customize">
+                <span>🎨</span>
+            </button>
+        </div>
     </nav>
 
-    <div class="main-container">
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <a href="dashboard.html" class="nav-item">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label">Dashboard</span>
+        </a>
+        <a href="accounts.html" class="nav-item">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">Accounts</span>
+        </a>
+        <a href="transactions.html" class="nav-item">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">Transactions</span>
+        </a>
+        <a href="categories.html" class="nav-item">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">Cash Flow</span>
+        </a>
+        <a href="reports.html" class="nav-item active">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">Reports</span>
+        </a>
+        <a href="bills.html" class="nav-item">
+            <span class="nav-icon">💳</span>
+            <span class="nav-label">Budget</span>
+        </a>
+        <a href="bills.html" class="nav-item">
+            <span class="nav-icon">🔄</span>
+            <span class="nav-label">Recurring</span>
+        </a>
+        <a href="goals.html" class="nav-item">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label">Goals</span>
+        </a>
+        <a href="investments.html" class="nav-item">
+            <span class="nav-icon">📈</span>
+            <span class="nav-label">Investments</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">💡</span>
+            <span class="nav-label">Advice</span>
+        </a>
+        <a href="#" class="nav-item">
+            <span class="nav-icon">🤖</span>
+            <span class="nav-label">Assistant</span>
+        </a>
+    </nav>
+
+    <div class="main-container" id="mainContainer">
         <div class="dashboard">
             <!-- Header -->
             <div class="header">
@@ -780,6 +929,36 @@
                     });
                 }
             }, 15000);
+
+            // Sidebar toggle functionality
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.querySelector('.nav-sidebar');
+            const mainContainer = document.getElementById('mainContainer');
+            let sidebarHidden = false;
+
+            sidebarToggle.addEventListener('click', function() {
+                sidebarHidden = !sidebarHidden;
+                
+                if (sidebarHidden) {
+                    sidebar.classList.add('hidden');
+                    mainContainer.classList.add('sidebar-hidden');
+                } else {
+                    sidebar.classList.remove('hidden');
+                    mainContainer.classList.remove('sidebar-hidden');
+                }
+            });
+
+            // Add click handlers for other nav icons
+            document.querySelectorAll('.nav-icon').forEach(icon => {
+                if (icon.id !== 'sidebarToggle') {
+                    icon.addEventListener('click', function() {
+                        // Remove active class from all icons
+                        document.querySelectorAll('.nav-icon').forEach(i => i.classList.remove('active'));
+                        // Add active class to clicked icon
+                        this.classList.add('active');
+                    });
+                }
+            });
         });
     </script>
 </body>
